@@ -12,6 +12,7 @@ public sealed class FolderMonitor : IDisposable
     public FolderReading Reading => Volatile.Read(ref reading);
     public Task Completion { get; }
     public FolderMonitor(string path) { Completion = Task.Run(() => Run(path, stop.Token)); }
+    public void RequestRescan() => Signal();
     private void Signal() { try { dirty.Release(); } catch (SemaphoreFullException) { } }
     private void OnError(object sender, ErrorEventArgs e) { Interlocked.Exchange(ref watcherFault, 1); Signal(); }
     private void OnChanged(object sender, FileSystemEventArgs e) => Signal();
@@ -30,8 +31,9 @@ public sealed class FolderMonitor : IDisposable
                     } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { watcher?.Dispose(); watcher = null; }
                 }
                 try {
+                    var started = DateTimeOffset.UtcNow;
                     var count = FolderScanner.Scan(path, token);
-                    Volatile.Write(ref reading, new(count, DateTimeOffset.UtcNow, true, watcher is not null));
+                    Volatile.Write(ref reading, new(count, started, true, watcher is not null));
                 } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or OverflowException) {
                     Volatile.Write(ref reading, new(Reading.Count, Reading.ObservedAt, false, false));
                     watcher?.Dispose(); watcher = null;

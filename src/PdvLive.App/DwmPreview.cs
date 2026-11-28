@@ -44,14 +44,14 @@ internal sealed class DwmPreview : IDisposable
     {
         if (thumbnail == IntPtr.Zero || !Valid(source) || owner.WindowState == WindowState.Minimized || area.ActualWidth <= 0 || area.ActualHeight <= 0) return false;
         if (DwmQueryThumbnailSourceSize(thumbnail,out SizeNative size) < 0 || size.Width <= 0 || size.Height <= 0) return false;
-        var origin = new PointNative();
+        var origin = new PointNative { X=0, Y=0 };
         if (!ClientToScreen(new WindowInteropHelper(owner).Handle,ref origin)) return false;
         Point a = area.PointToScreen(new Point(0,0)), b = area.PointToScreen(new Point(area.ActualWidth,area.ActualHeight));
         double scale = Math.Min((b.X-a.X)/size.Width,(b.Y-a.Y)/size.Height);
         if (scale <= 0) return false;
         int width = Math.Max(1,(int)(size.Width*scale)), height = Math.Max(1,(int)(size.Height*scale));
         int x = (int)(a.X-origin.X+(b.X-a.X-width)/2), y = (int)(a.Y-origin.Y+(b.Y-a.Y-height)/2);
-        var props = new ThumbnailProperties { Flags=1|4|8, Destination=new RectNative { Left=x,Top=y,Right=x+width,Bottom=y+height }, Opacity=255, Visible=true };
+        var props = new ThumbnailProperties { Flags=1|4|8, Destination=new RectNative { Left=x,Top=y,Right=x+width,Bottom=y+height }, Source=default, Opacity=255, Visible=true, SourceClientAreaOnly=false };
         return DwmUpdateThumbnailProperties(thumbnail,ref props) >= 0;
     }
     public void Dispose() { if(thumbnail != IntPtr.Zero) { DwmUnregisterThumbnail(thumbnail); thumbnail=IntPtr.Zero; } }
@@ -67,7 +67,7 @@ internal sealed class DwmPreview : IDisposable
     [DllImport("dwmapi.dll")] private static extern int DwmUpdateThumbnailProperties(IntPtr thumbnail,ref ThumbnailProperties properties);
     [DllImport("dwmapi.dll")] private static extern int DwmUnregisterThumbnail(IntPtr thumbnail);
     [StructLayout(LayoutKind.Sequential)] private struct PointNative { public int X,Y; }
-    [StructLayout(LayoutKind.Sequential)] private struct SizeNative { public int Width,Height; }
+    [StructLayout(LayoutKind.Sequential)] private struct SizeNative { public int Width,Height; public SizeNative() { Width=0; Height=0; } }
     [StructLayout(LayoutKind.Sequential)] private struct RectNative { public int Left,Top,Right,Bottom; }
     [StructLayout(LayoutKind.Sequential)] private struct ThumbnailProperties { public uint Flags; public RectNative Destination, Source; public byte Opacity; [MarshalAs(UnmanagedType.Bool)] public bool Visible; [MarshalAs(UnmanagedType.Bool)] public bool SourceClientAreaOnly; }
 }

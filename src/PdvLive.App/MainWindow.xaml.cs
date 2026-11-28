@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private Task? retired;
     private DwmPreview? preview;
     private int ticks;
+    private DateTimeOffset requestedAfter;
     public MainWindow()
     {
         InitializeComponent();
@@ -36,22 +37,23 @@ public partial class MainWindow : Window
     {
         if (path is null) return;
         if (retired is { IsCompleted: false }) { Status.Text = "Leitura anterior ainda encerrando."; return; }
-        RetireMonitor(); monitor = new FolderMonitor(path); lastReading = null; stale = true; Poll();
+        requestedAfter = DateTimeOffset.UtcNow; stale = true; Recalculate();
+        monitor?.RequestRescan();
     }
     private void RetireMonitor() { if (monitor is not null) { monitor.Dispose(); retired = monitor.Completion; monitor = null; } }
     private void ClearSession()
     {
-        RetireMonitor(); ClosePreview(); path = null; lastReading = null; snapshot = null; initial = null; stale = true;
+        RetireMonitor(); ClosePreview(); path = null; lastReading = null; snapshot = null; initial = null; stale = true; requestedAfter = default;
         FolderLabel.Text = "Nenhuma pasta vinculada"; FolderInfo.Text = "Selecione a pasta de trabalho, não a pasta de originais.";
         SessionStatus.Text = "Sem seleção ativa"; CountLabel.Text = InitialLabel.Text = RemovedLabel.Text = "—";
-        ViewerList.ItemsSource = null; Balance.Clear(); Unit.Clear(); Bonus.Text = Courtesy.Text = Prior.Text = Pix.Text = "0"; Minimum.Clear(); NormalCredit.IsChecked = SpecialCredit.IsChecked = false;
+        ViewerList.ItemsSource = null; PackageChoice.SelectedIndex = -1; Package.Clear(); Balance.Clear(); Unit.Clear(); Bonus.Text = Courtesy.Text = Prior.Text = Pix.Text = "0"; Minimum.Clear(); NormalCredit.IsChecked = SpecialCredit.IsChecked = false;
         ClearQuote(); Status.Text = "Escolha uma pasta para iniciar.";
     }
     private void Poll()
     {
         if (monitor is null) return;
         var read = monitor.Reading;
-        bool newStale = !read.Valid || DateTimeOffset.UtcNow - read.ObservedAt > TimeSpan.FromSeconds(7);
+        bool newStale = !read.Valid || read.ObservedAt < requestedAfter || DateTimeOffset.UtcNow - read.ObservedAt > TimeSpan.FromSeconds(7);
         if (!ReferenceEquals(read, lastReading) || newStale != stale) {
             lastReading = read; stale = newStale;
             snapshot = read.Count ?? snapshot;
@@ -73,6 +75,8 @@ public partial class MainWindow : Window
         if (!IsLoaded) return;
         int index = PackageChoice.SelectedIndex;
         if (index >= 0 && index < 3) Package.Text = new[] {"4","20","35"}[index];
+        else Package.Clear();
+        Package.IsReadOnly = index >= 0 && index < 3;
         NormalCredit.IsChecked = false; SpecialCredit.IsChecked = false;
         Recalculate();
     }
@@ -84,7 +88,7 @@ public partial class MainWindow : Window
         ClearQuote();
         if (stale || snapshot is not { } s) { Status.Text = path is null ? "Escolha uma pasta para iniciar." : "Aguardando contagem válida; valores ocultos."; return; }
         if (s.SpecialMarkers) { Status.Text = "Marcadores especiais encontrados: conferir unidades reveladas antes de calcular."; return; }
-        if (!int.TryParse(Package.Text, out int pkg) || !int.TryParse(Bonus.Text, out int bonus) || !int.TryParse(Courtesy.Text, out int courtesy) || !int.TryParse(Prior.Text, out int prior)
+        if (PackageChoice.SelectedIndex < 0 || !int.TryParse(Package.Text, out int pkg) || !int.TryParse(Bonus.Text, out int bonus) || !int.TryParse(Courtesy.Text, out int courtesy) || !int.TryParse(Prior.Text, out int prior)
             || pkg < 0 || bonus < 0 || courtesy < 0 || prior < 0) { Status.Text = "Confira as quantidades."; return; }
         try {
             int quota = checked(pkg + bonus + courtesy + prior);
