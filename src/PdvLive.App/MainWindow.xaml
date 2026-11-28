@@ -1,0 +1,16 @@
+<Window x:Class="PdvLive.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Evydência PDV Live | Protótipo" Width="620" Height="600" Background="#18212D" Foreground="White">
+<ScrollViewer><StackPanel Margin="24">
+<TextBlock FontSize="26" FontWeight="Bold" Text="Evydência PDV Live"/>
+<TextBlock Text="SIMULAÇÃO LOCAL — sem integração ou cobrança" Margin="0,8,0,18"/>
+<Button Content="Escolher pasta" Click="Choose" Padding="10"/>
+<TextBlock x:Name="FolderLabel" TextWrapping="Wrap" Margin="0,8"/>
+<TextBlock x:Name="CountLabel" FontSize="34" Text="— fotos"/>
+<TextBlock Text="Fotos do pacote"/><TextBox x:Name="Package" Text="20" TextChanged="InputChanged"/>
+<TextBlock Text="Bônus"/><TextBox x:Name="Bonus" Text="0" TextChanged="InputChanged"/>
+<TextBlock Text="Cortesias"/><TextBox x:Name="Courtesy" Text="0" TextChanged="InputChanged"/>
+<TextBlock Text="Extras já contratadas"/><TextBox x:Name="Prior" Text="0" TextChanged="InputChanged"/>
+<TextBlock Text="Saldo (centavos)"/><TextBox x:Name="Balance" Text="36000" TextChanged="InputChanged"/>
+<TextBlock Text="Preço extra (centavos) — exemplo"/><TextBox x:Name="Unit" Text="2200" TextChanged="InputChanged"/>
+<TextBlock x:Name="Result" FontSize="24" TextWrapping="Wrap" Margin="0,16"/>
+<TextBlock x:Name="Status" TextWrapping="Wrap"/>
+</StackPanel></ScrollViewer></Window>

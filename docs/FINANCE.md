@@ -1,0 +1,6 @@
+# Contrato comercial
+Observado em pedidos anteriores: pacote ID 1 hohoho 4 fotos; ID 2 enatal 20; ID 3 boasfestas 35. Produto foto ID 5, 15x21, R$22 observado, NÃO confirmado como preço atual. Fonte canônica: configurations.geral_printed_photo -> products.amount (PrintedPhotoPricingService). R$30 estatístico não é preço de cobrança.
+Cota = pacote + bônus válidos + cortesias legadas + extras contratadas; cada linha uma vez, inclusive extras ainda não pagas. Bônus revogado não conta; conflito exige revisão. Outros produtos não contam. Saldo vem do CRM; não recalcular por catálogo. Permuta não é caixa.
+Novas extras = max(0, unidades reveladas - cota); total = saldo + extras * preço. Não cobrar se saldo divergente, preço ausente ou classificação ambígua. Sem desconto por quantidade presumido.
+Política provisória: Ho-Ho-Ho 1x, complementar sob autorização; Então é Natal 1/2/3x; Boas Festas a confirmar. Acima (estrito) de 100000 centavos: 1/2/3/6x, base inicialmente saldo final, confirmar pagamento misto e mínima. Pix/débito 1x; crédito divide centavos com resto nas últimas parcelas. Configuração não confirmada = simulação. Sem escrita financeira.
+Referências: CRM PdvService, PrintedPhotoPricingService, OrderBonusApplicationService, GiftService; issues #64 #143 #201 #391 #483; PR #298 apenas referência, não presumir produção.

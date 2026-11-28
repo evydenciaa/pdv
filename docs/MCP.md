@@ -1,0 +1,5 @@
+# Integração (pendente)
+Referência: https://github.com/hypeneural/evydencia-crm-mcp commit 9f08c16, src/live-gateway.mjs e src/legacy-api-read.mjs.
+Ferramentas: crm_pedidos_buscar resumo; crm_pedido_detalhe padrao (order_id ou uuid); crm_campanha_publica; crm_capacidades. Usar SDK C# oficial após confirmar transporte e OAuth. Não assumir que conector ChatGPT autentica desktop; OAuth PKCE e redirect autorizado, escopo efetivo somente leitura, DPAPI/Credential Manager. Nunca copiar token ChatGPT.
+Cache bridge padrão 15s; fresh interno não exposto na ferramenta de detalhe auditada. Mostrar timestamp/origem/stale; reconsultar antes de conferência, não prometer bypass. Caso divergência, conferir CRM existente. Nunca consultar por exclusão. API REST alternativa só após autorização e validação do contrato. Sem endpoint de pagamento. Não armazenar resposta bruta com PII.
+Futuro opcional: crm_pdv_contexto compacto com quantidade pacote, classificação itens, preço canônico, saldo e limites; exige autorização separada de deploy MCP.

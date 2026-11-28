@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.vs/
+artifacts/
+.local/
+*.user
+*.pfx
+.env
+.env.*
+*.jpg
+*.jpeg
+*.png
+*.log
+mcp_config.json

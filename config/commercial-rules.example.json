@@ -1,0 +1,30 @@
+{
+  "confirmed": false,
+  "packages": [
+    {
+      "id": 1,
+      "reference": "hohoho",
+      "photos": 4
+    },
+    {
+      "id": 2,
+      "reference": "enatal",
+      "photos": 20
+    },
+    {
+      "id": 3,
+      "reference": "boasfestas",
+      "photos": 35
+    }
+  ],
+  "photoProductIdObserved": 5,
+  "photoPriceCents": null,
+  "minimumInstallmentCents": null,
+  "specialThresholdCents": 100000,
+  "specialOptions": [
+    1,
+    2,
+    3,
+    6
+  ]
+}
